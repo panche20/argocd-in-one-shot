@@ -108,7 +108,7 @@ argocd-image-updater.argoproj.io/image-list: chai-app=<your-dockerhub-username>/
 Install into the `argocd` namespace:
 
 ```bash
-kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj-labs/argocd-image-updater/stable/manifests/install.yaml
+kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj-labs/argocd-image-updater/stable/config/install.yaml
 ```
 
 Verify pod is running:
@@ -230,6 +230,33 @@ Verfy `chai-app` in ArgoCD Server:
 
 ---
 
+**Now, create a second, separate resource with kind: ImageUpdater so the v1.5.1 controller knows to watch chai-app**
+
+Create chai-image-updater.yaml
+
+```
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: chai-app-updater
+  namespace: argocd
+spec:
+  namespace: argocd
+  writeBackConfig:
+    method: "git:secret:argocd/argocd-image-updater-git-creds"
+  applicationRefs:
+    - namePattern: "chai-app"
+      images:
+        - alias: "chai-app"
+          imageName: "panche20/chai-devops"
+          commonUpdateSettings:
+            updateStrategy: "semver"
+```
+
+```
+kubectl apply -f chai-image-updater.yaml
+```
+
 ## 8. Demo: Auto-update flow
 
 1. Push a new image tag to your Docker Hub:
@@ -242,7 +269,7 @@ Verfy `chai-app` in ArgoCD Server:
 2. Wait for Image Updater to poll. Tail logs:
 
    ```bash
-   kubectl -n argocd logs deploy/argocd-image-updater -f
+   kubectl -n argocd logs deploy/argocd-image-updater-controller -f
    ```
 
 3. You should see logs like `found newer image tag` and `creating git commit`.
