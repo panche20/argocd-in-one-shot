@@ -151,7 +151,7 @@ eksctl create nodegroup \
 1. Install cert-manager
 
     ```bash
-    kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.13.0/cert-manager.yaml
+    kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.22.0/cert-manager.yaml
     ```
 
 2. Wait for cert-manager to be ready
